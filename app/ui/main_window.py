@@ -190,7 +190,10 @@ class RJPCOptimizerApp(ctk.CTk):
                 error = None
             except Exception as exc:
                 results, error = [], str(exc)
-            self.after(0, lambda: self._finish_storage_scan(results, error))
+            try:
+                self.after(0, lambda: self._finish_storage_scan(results, error))
+            except tk.TclError:
+                pass
         threading.Thread(target=worker, daemon=True, name="RJStorageScan").start()
 
     def _finish_storage_scan(self, results, error):
@@ -234,7 +237,10 @@ class RJPCOptimizerApp(ctk.CTk):
                 error = None
             except Exception as exc:
                 result, error = None, str(exc)
-            self.after(0, lambda: self._finish_cleanup_scan(result, error))
+            try:
+                self.after(0, lambda: self._finish_cleanup_scan(result, error))
+            except tk.TclError:
+                pass
         threading.Thread(target=worker, daemon=True, name="RJCleanupPreview").start()
 
     def _finish_cleanup_scan(self, result, error):
