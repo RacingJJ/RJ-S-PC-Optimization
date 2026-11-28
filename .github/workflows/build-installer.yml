@@ -1,0 +1,48 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build application folder
+        run: >-
+          python -m PyInstaller --noconfirm --clean --windowed --onedir
+          --name RJPCOptimizer --collect-all customtkinter
+          --collect-all darkdetect --collect-all packaging main.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build installer EXE
+        shell: pwsh
+        run: |
+          $iscc = "\${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc "installer\RJPCOptimizer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: RJ-PC-Optimizer-Windows-Installer
+          path: dist/installer/RJ-PC-Optimizer-Setup.exe
+          if-no-files-found: error
+          retention-days: 30
