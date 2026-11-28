@@ -3,7 +3,11 @@ name: Build Windows installer
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-installer:
@@ -44,6 +48,14 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "installer\RJPCOptimizer.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Publish GitHub release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" "dist/installer/RJ-PC-Optimizer-Setup.exe" --title "RJ PC Optimizer $env:GITHUB_REF_NAME" --generate-notes
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
