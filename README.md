@@ -1,33 +1,30 @@
 # RJ PC Optimizer
 
-A Windows desktop utility for understanding your PC, reviewing storage usage, and safely planning system maintenance.
+A Windows desktop utility for understanding your PC, reviewing storage usage, and changing selected Windows settings with clear risk labels and rollback support.
 
-## Stage 1 — Foundation
+## Current features
 
 - Dark dashboard with a red accent
 - Live CPU and memory monitoring
 - Mounted-drive capacity overview
 - Background largest-file scan scoped to the current user's folder
-- Temporary-file cleanup preview (no deletion)
-- Responsive UI while scans run
+- Temporary-file cleanup preview (no deletion yet)
+- Safe and advanced optimization switches
+- Per-user registry changes with saved original values and an undo action
+- Individual confirmation for advanced changes
+- Windows installer EXE build using PyInstaller + Inno Setup
 
-## Planned development
+## Optimization switches included so far
 
-- 200 carefully reviewed optimization settings with explanations, risk labels, and rollback support
-- Storage explorer with folder breakdowns and large-file filtering
-- Cleanup categories with preview, explicit confirmation, and protected-path exclusions
-- Startup application manager
-- Gaming and Windows maintenance recommendations
-- Restore points / exported settings snapshots where supported
-- Windows EXE packaging and signed release workflow
+**Safe / low-risk:** show file extensions, show hidden files, disable transparency effects, reduce selected Windows tips, and disable background Xbox Game DVR capture.
 
-## Safety approach
+**Advanced / use caution:** restrict background app activity, turn off Fast Startup, and hide the Windows 11 Widgets taskbar button.
 
-RJ PC Optimizer is designed to explain changes before applying them. It will not silently delete personal files, disable Windows security features, or indiscriminately turn off system services. Stage 1 is read-only: the cleanup page only previews candidates.
+Every tweak is applied separately. Original registry values are saved before changes so the app can restore them. The catalog does not include disabling Microsoft Defender, Windows Update, Firewall, or critical Windows services. The catalog is intentionally growing in reviewed batches rather than claiming 200 untested tweaks.
 
 ## Run locally
 
-Requires Python 3.10+ and Windows 10/11 for the intended desktop experience.
+Requires Windows 10/11 and Python 3.10+.
 
 ```powershell
 py -m venv .venv
@@ -36,10 +33,23 @@ pip install -r requirements.txt
 python main.py
 ```
 
-## Build a standalone EXE
+## Build the installer EXE on your PC
 
-```powershell
-py -m PyInstaller --noconfirm --clean --onefile --windowed --name "RJ PC Optimizer" main.py
-```
+1. Install Python 3.10+.
+2. Install <https://jrsoftware.org/isinfo.php> (Inno Setup 6).
+3. Double-click `build_installer.bat`.
+4. The installer will be created at `dist\\installer\\RJ-PC-Optimizer-Setup.exe`.
 
-The executable will be created in the `dist` folder.
+The installer is per-user and does not require administrator privileges. It creates a Start Menu shortcut and offers an optional desktop shortcut.
+
+## Download a cloud-built installer
+
+Every push to `main` starts the Windows installer workflow. When it finishes, open the repository's **Actions** tab, select **Build Windows installer**, open the latest successful run, and download the `RJ-PC-Optimizer-Windows-Installer` artifact.
+
+## Safety notes
+
+- Cleanup remains preview-only; it does not delete files.
+- Registry tweaks are limited to the current Windows user (HKCU).
+- Advanced changes require an additional confirmation.
+- Switches are not bulk-applied.
+- No optimizer can promise FPS gains from cosmetic or preference changes; descriptions explain when a setting is not a performance tweak.
