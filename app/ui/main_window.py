@@ -83,6 +83,12 @@ class RJPCOptimizerApp(ctk.CTk):
         ctk.CTkLabel(self.content, text=subtitle, text_color=MUTED, font=ctk.CTkFont(size=12)).pack(anchor="w", pady=(3, 20))
 
     def _show_page(self, page: str):
+        if page != "Overview" and self._metrics_after is not None:
+            try:
+                self.after_cancel(self._metrics_after)
+            except tk.TclError:
+                pass
+            self._metrics_after = None
         for name, button in self.nav_buttons.items():
             active = name == page
             button.configure(fg_color=RED if active else "transparent", hover_color=RED_HOVER if active else CARD)
@@ -126,7 +132,12 @@ class RJPCOptimizerApp(ctk.CTk):
     def _refresh_metrics(self):
         if self._closing:
             return
-        self._metrics_after = None
+        if self._metrics_after is not None:
+            try:
+                self.after_cancel(self._metrics_after)
+            except tk.TclError:
+                pass
+            self._metrics_after = None
         try:
             metrics = get_system_metrics()
             if hasattr(self, "metric_values"):
