@@ -34,6 +34,7 @@ class RJPCOptimizerApp(ctk.CTk):
         self.configure(fg_color=BG)
         self._scan_lock = threading.Lock()
         self._closing = False
+        self._metrics_after = None
         self._build_layout()
         self._refresh_metrics()
         self.protocol("WM_DELETE_WINDOW", self._close)
@@ -125,6 +126,7 @@ class RJPCOptimizerApp(ctk.CTk):
     def _refresh_metrics(self):
         if self._closing:
             return
+        self._metrics_after = None
         try:
             metrics = get_system_metrics()
             if hasattr(self, "metric_values"):
@@ -148,7 +150,7 @@ class RJPCOptimizerApp(ctk.CTk):
             self._metrics_error = None
         except Exception as error:
             self._metrics_error = str(error)
-        self.after(2500, self._refresh_metrics)
+        self._metrics_after = self.after(2500, self._refresh_metrics)
 
     def _page_storage(self):
         self._heading("Storage analyzer", "Find large files in your user folder without changing or deleting anything.")
@@ -254,4 +256,10 @@ class RJPCOptimizerApp(ctk.CTk):
 
     def _close(self):
         self._closing = True
+        if self._metrics_after is not None:
+            try:
+                self.after_cancel(self._metrics_after)
+            except tk.TclError:
+                pass
+            self._metrics_after = None
         self.destroy()
