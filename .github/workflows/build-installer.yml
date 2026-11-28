@@ -22,6 +22,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Compile source files
+        run: python -m compileall -q .
+
       - name: Build application folder
         run: >-
           python -m PyInstaller --noconfirm --clean --windowed --onedir
