@@ -83,7 +83,12 @@ def apply_tweak(tweak: dict[str, object]) -> None:
     actions = list(tweak["actions"])
     backups = _load_backups()
     saved = backups.get(str(tweak["id"]))
-    originals = saved if isinstance(saved, list) and len(saved) == len(actions) else [_read_value(action) for action in actions]
+    has_valid_backup = isinstance(saved, list) and len(saved) == len(actions)
+    originals = saved if has_valid_backup else [_read_value(action) for action in actions]
+    if not has_valid_backup:
+        backups[str(tweak["id"])] = originals
+        _save_backups(backups)
+
     changed: list[int] = []
     try:
         for index, action in enumerate(actions):
@@ -92,9 +97,10 @@ def apply_tweak(tweak: dict[str, object]) -> None:
     except Exception:
         for index in reversed(changed):
             _restore_value(actions[index], originals[index])
+        if not has_valid_backup:
+            backups.pop(str(tweak["id"]), None)
+            _save_backups(backups)
         raise
-    backups[str(tweak["id"])] = originals
-    _save_backups(backups)
 
 
 def undo_tweak(tweak: dict[str, object]) -> None:
