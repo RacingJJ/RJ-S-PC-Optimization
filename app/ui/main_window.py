@@ -83,6 +83,7 @@ class RJPCOptimizerApp(ctk.CTk):
         ctk.CTkLabel(self.content, text=subtitle, text_color=MUTED, font=ctk.CTkFont(size=12)).pack(anchor="w", pady=(3, 20))
 
     def _show_page(self, page: str):
+        self.current_page = page
         if page != "Overview" and self._metrics_after is not None:
             try:
                 self.after_cancel(self._metrics_after)
@@ -194,7 +195,7 @@ class RJPCOptimizerApp(ctk.CTk):
 
     def _finish_storage_scan(self, results, error):
         self._scan_lock.release()
-        if self._closing or not hasattr(self, "storage_results"):
+        if self._closing or self.current_page != "Storage" or not hasattr(self, "storage_results"):
             return
         self.storage_button.configure(state="normal", text="Scan again")
         self.storage_results.configure(state="normal")
@@ -237,7 +238,7 @@ class RJPCOptimizerApp(ctk.CTk):
         threading.Thread(target=worker, daemon=True, name="RJCleanupPreview").start()
 
     def _finish_cleanup_scan(self, result, error):
-        if self._closing or not hasattr(self, "cleanup_results"):
+        if self._closing or self.current_page != "Cleanup" or not hasattr(self, "cleanup_results"):
             return
         self.cleanup_results.configure(state="normal")
         self.cleanup_results.delete("1.0", "end")
