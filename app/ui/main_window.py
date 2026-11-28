@@ -9,6 +9,8 @@ import customtkinter as ctk
 from app.core.cleanup import find_cleanup_candidates
 from app.core.storage import format_bytes, scan_largest_files
 from app.core.system_info import get_system_metrics
+from app.core.optimization_catalog import get_optimizations
+from app.core.registry_tweaks import apply_tweak, is_applied, undo_tweak
 
 
 BG = "#101114"
@@ -261,10 +263,75 @@ class RJPCOptimizerApp(ctk.CTk):
         self.cleanup_results.configure(state="disabled")
 
     def _page_optimizations(self):
-        self._heading("Optimization library", "The 200-setting library will be added in stages with descriptions, risk labels, and rollback support.")
-        card = self._card(self.content, "Safe-by-default", "No registry scripts, service disabling, or one-click bulk changes in Stage 1.")
-        card.pack(fill="x")
-        ctk.CTkLabel(card, text="Optimization catalog: foundation in progress\n\nEach future setting will explain what it changes, why it matters, possible trade-offs, and how to undo it. Settings will be individually reviewed before being made available.", text_color=MUTED, justify="left").pack(anchor="w", padx=18, pady=(0, 18))
+        self._heading("Optimization library", "Individual Windows settings with clear risk labels and one-click rollback.")
+        notice = self._card(self.content, "Before you switch anything", "Changes affect your Windows user profile. Close open apps before changing settings, and restart Explorer or Windows if a change does not appear immediately.")
+        notice.pack(fill="x", pady=(0, 12))
+        ctk.CTkLabel(notice, text="Safe switches are low-risk preferences. Advanced switches can affect app behavior or startup time. Every switch is separate; nothing is bulk-applied.", text_color=MUTED, justify="left", wraplength=850).pack(anchor="w", padx=18, pady=(0, 16))
+
+        listing = ctk.CTkScrollableFrame(self.content, fg_color="transparent", corner_radius=12)
+        listing.pack(fill="both", expand=True)
+        self.optimization_switches = {}
+
+        groups = [
+            ("safe", "SAFE SWITCHES", "Low-risk, per-user preferences and recording options.", GREEN),
+            ("advanced", "ADVANCED SWITCHES", "Read the trade-offs carefully. These can change Windows behavior.", RED),
+        ]
+        for category, heading, description, accent in groups:
+            header = ctk.CTkFrame(listing, fg_color="transparent")
+            header.pack(fill="x", pady=(12, 5))
+            ctk.CTkLabel(header, text=heading, text_color=accent, font=ctk.CTkFont(size=13, weight="bold")).pack(anchor="w")
+            ctk.CTkLabel(header, text=description, text_color=MUTED, font=ctk.CTkFont(size=11)).pack(anchor="w", pady=(2, 5))
+            for tweak in get_optimizations(category):
+                row = ctk.CTkFrame(listing, fg_color=PANEL, corner_radius=13, border_width=1, border_color=BORDER)
+                row.pack(fill="x", pady=5)
+                text_area = ctk.CTkFrame(row, fg_color="transparent")
+                text_area.pack(side="left", fill="both", expand=True, padx=15, pady=12)
+                ctk.CTkLabel(text_area, text=str(tweak["title"]), text_color=TEXT, font=ctk.CTkFont(size=13, weight="bold")).pack(anchor="w")
+                ctk.CTkLabel(text_area, text=str(tweak["description"]), text_color=MUTED, font=ctk.CTkFont(size=10), justify="left", wraplength=760).pack(anchor="w", pady=(4, 4))
+                ctk.CTkLabel(text_area, text=f"Impact: {tweak['impact']}", text_color=accent, font=ctk.CTkFont(size=10, weight="bold")).pack(anchor="w")
+                variable = tk.BooleanVar(value=is_applied(tweak))
+                switch = ctk.CTkSwitch(row, text="", variable=variable, progress_color=RED, command=lambda item=tweak, state=variable: self._on_optimization_toggle(item, state))
+                switch.pack(side="right", padx=18)
+                self.optimization_switches[str(tweak["id"])] = variable
+
+        self.optimization_status = ctk.CTkLabel(self.content, text="Switches are applied individually. Original values are saved for undo.", text_color=MUTED, font=ctk.CTkFont(size=11))
+        self.optimization_status.pack(anchor="w", pady=(10, 0))
+
+    def _on_optimization_toggle(self, tweak: dict[str, object], variable: tk.BooleanVar):
+        enabled = bool(variable.get())
+        title = str(tweak["title"])
+        if enabled and tweak["category"] == "advanced":
+            accepted = messagebox.askyesno(
+                "Advanced setting warning",
+                f"{title}\\n\\n{tweak['description']}\\n\\nThis may affect Windows behavior. Continue?\\n\\nYou can switch it off later to restore the saved original values.",
+                icon="warning", parent=self,
+            )
+            if not accepted:
+                variable.set(False)
+                return
+        if not enabled:
+            accepted = messagebox.askyesno(
+                "Restore original setting?",
+                f"Undo {title} and restore the value saved before RJ PC Optimizer changed it?",
+                parent=self,
+            )
+            if not accepted:
+                variable.set(True)
+                return
+        try:
+            if enabled:
+                apply_tweak(tweak)
+                status = f"Applied: {title}"
+            else:
+                undo_tweak(tweak)
+                status = f"Restored original setting: {title}"
+            if hasattr(self, "optimization_status"):
+                self.optimization_status.configure(text=status, text_color=GREEN)
+        except Exception as error:
+            variable.set(not enabled)
+            messagebox.showerror("Could not change setting", f"{title}\\n\\n{error}", parent=self)
+            if hasattr(self, "optimization_status"):
+                self.optimization_status.configure(text=f"Could not change {title}. No success was reported.", text_color=RED)
 
     def _page_settings(self):
         self._heading("Settings", "Application preferences")
