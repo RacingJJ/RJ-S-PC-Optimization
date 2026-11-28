@@ -44,7 +44,7 @@ The installer is per-user and does not require administrator privileges. It crea
 
 ## Download a cloud-built installer
 
-Every push to `main` starts the Windows installer workflow. When it finishes, open the repository's **Actions** tab, select **Build Windows installer**, open the latest successful run, and download the `RJ-PC-Optimizer-Windows-Installer` artifact.
+Every push to `main` starts the Windows installer workflow. When it finishes, open the repository's **Actions** tab, select **Build Windows installer**, open the latest successful run, and download the `RJ-PC-Optimizer-Windows-Installer` artifact. To publish a permanent GitHub Release with the installer attached, create and push a version tag such as `v0.2.0`.
 
 ## Safety notes
 
