@@ -38,7 +38,7 @@ python main.py
 1. Install Python 3.10+.
 2. Install <https://jrsoftware.org/isinfo.php> (Inno Setup 6).
 3. Double-click `build_installer.bat`.
-4. The installer will be created at `dist\\installer\\RJ-PC-Optimizer-Setup.exe`.
+4. The installer will be created at `dist\installer\RJ-PC-Optimizer-Setup.exe`.
 
 The installer is per-user and does not require administrator privileges. It creates a Start Menu shortcut and offers an optional desktop shortcut.
 
