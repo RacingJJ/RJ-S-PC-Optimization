@@ -28,7 +28,7 @@ GREEN = "#4CC38A"
 class RJPCOptimizerApp(ctk.CTk):
     def __init__(self):
         super().__init__()
-        self.title("RJ PC Optimizer")
+        self.title("RJ PC Optimizer 0.2.0")
         self.geometry("1180x780")
         self.minsize(980, 660)
         ctk.set_appearance_mode("dark")
@@ -70,7 +70,7 @@ class RJPCOptimizerApp(ctk.CTk):
                 text_color=TEXT, command=lambda page=label: self._show_page(page))
             button.pack(fill="x", padx=14, pady=3)
             self.nav_buttons[label] = button
-        ctk.CTkLabel(sidebar, text="STAGE 1 · FOUNDATION", text_color="#777F8C", font=ctk.CTkFont(size=9, weight="bold")).pack(side="bottom", anchor="w", padx=20, pady=18)
+        ctk.CTkLabel(sidebar, text="BETA · WINDOWS TOOLKIT", text_color="#777F8C", font=ctk.CTkFont(size=9, weight="bold")).pack(side="bottom", anchor="w", padx=20, pady=18)
 
         self.content = ctk.CTkFrame(shell, fg_color=BG, corner_radius=0)
         self.content.pack(side="left", fill="both", expand=True, padx=28, pady=24)
@@ -274,7 +274,7 @@ class RJPCOptimizerApp(ctk.CTk):
 
         groups = [
             ("safe", "SAFE SWITCHES", "Low-risk, per-user preferences and recording options.", GREEN),
-            ("advanced", "ADVANCED SWITCHES", "Read the trade-offs carefully. These can change Windows behavior.", RED),
+            ("advanced", "ADVANCED · USE CAUTION", "Not safe for every setup. Read the trade-offs carefully before enabling.", RED),
         ]
         for category, heading, description, accent in groups:
             header = ctk.CTkFrame(listing, fg_color="transparent")
@@ -335,7 +335,7 @@ class RJPCOptimizerApp(ctk.CTk):
 
     def _page_settings(self):
         self._heading("Settings", "Application preferences")
-        card = self._card(self.content, "RJ PC Optimizer", "Stage 1 development build")
+        card = self._card(self.content, "RJ PC Optimizer", "Version 0.2.0 · Development build")
         card.pack(fill="x")
         ctk.CTkLabel(card, text="Red accent · Dark interface · Background scans\n\nSystem monitoring is read-only. Cleanup currently displays a preview and does not delete files.", text_color=MUTED, justify="left").pack(anchor="w", padx=18, pady=(0, 18))
 
